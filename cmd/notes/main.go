@@ -45,7 +45,7 @@ func run() error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		log.Printf("notes %s listening on %d", version.Version, addr)
+		log.Printf("notes %s listening on %s", version.Version, addr)
 		errCh <- srv.ListenAndServe()
 	}()
 

@@ -1,3 +1,3 @@
 module notes
 
-go 1.28.0
+go 1.27.2

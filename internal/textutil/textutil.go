@@ -16,14 +16,15 @@ func Truncate(s string, limit int) string {
 	if limit <= 0 {
 		return ""
 	}
-	if len(s) <= limit {
+	runes := []rune(s)
+	if len(runes) <= limit {
 		return s
 	}
 	keep := limit - len(Ellipsis)
 	if keep <= 0 {
 		return Ellipsis[:limit]
 	}
-	return s[:keep] + Ellipsis
+	return string(runes[:keep]) + Ellipsis
 }
 
 // Slug turns a title into a lowercase URL-friendly identifier.

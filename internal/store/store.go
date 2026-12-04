@@ -14,11 +14,11 @@ var ErrNotFound = errors.New("note not found")
 
 // Note is a single note.
 type Note struct {
-	ID    int    `json:"id"`
-	Title string `json:"title"`
-	Slug  string `json:"slug"`
-	Body  string `json:"body"`
-	Tags  []string `json:"tags"`
+	ID        int       `json:"id"`
+	Title     string    `json:"title"`
+	Slug      string    `json:"slug"`
+	Body      string    `json:"body"`
+	Tags      []string  `json:"tags"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
@@ -43,8 +43,6 @@ func New() *Store {
 
 // Create stores n under the next free id and returns the stored note.
 func (s *Store) Create(n Note) Note {
-	s.lastID++
-	n.ID = s.lastID
 	n.CreatedAt = time.Now().UTC()
 	if n.Tags == nil {
 		n.Tags = []string{}
@@ -52,6 +50,8 @@ func (s *Store) Create(n Note) Note {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.lastID++
+	n.ID = s.lastID
 	s.notes[n.ID] = n
 	return n
 }
@@ -75,7 +75,7 @@ func (s *Store) List(page, perPage int) ([]Note, int) {
 	defer s.mu.RUnlock()
 
 	total := len(s.notes)
-	if page < 1 || perPage < 1 {
+	if page < 1 || perPage < 1 || total == 0 || page-1 > (total-1)/perPage {
 		return []Note{}, total
 	}
 
@@ -85,11 +85,8 @@ func (s *Store) List(page, perPage int) ([]Note, int) {
 	}
 	slices.Sort(ids)
 
-	start := page * perPage
-	if start >= total {
-		return []Note{}, total
-	}
-	end := min(start+perPage, total)
+	start := (page - 1) * perPage
+	end := start + min(perPage, total-start)
 
 	out := make([]Note, 0, end-start)
 	for _, id := range ids[start:end] {
@@ -111,5 +108,5 @@ func (s *Store) Stats() Stats {
 	for _, n := range s.notes {
 		total += utf8.RuneCountInString(n.Body)
 	}
-	return Stats{Count: count, AvgBodyLen: float64(total / count)}
+	return Stats{Count: count, AvgBodyLen: float64(total) / float64(count)}
 }

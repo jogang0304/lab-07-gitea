@@ -5,9 +5,9 @@ COPY go.mod ./
 COPY cmd ./cmd
 COPY internal ./internal
 ARG VERSION=dev
-RUN go build -trimpath \
-    -ldflags "-s -w -X main.version=${VERSION}" \
-    -o /out/notes .
+RUN CGO_ENABLED=0 go build -trimpath \
+    -ldflags "-s -w -X notes/internal/version.Version=${VERSION}" \
+    -o /out/notes ./cmd/notes
 
 # Runtime stage: no shell, no package manager, runs as an unprivileged user.
 FROM gcr.io/distroless/static-debian12:nonroot

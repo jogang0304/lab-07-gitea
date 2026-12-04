@@ -1,14 +1,9 @@
 # The notes service on the server.
 services:
   notes:
-    image: localhost:3000/dev/notes:latest
+    image: ${DOCKER_TAG_SHA}
     environment:
-      PORT: "8080"
+      NOTES_ADDR: ":8080"
     ports:
       - "8080:8080"
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
-      interval: 5s
-      timeout: 3s
-      retries: 3
     restart: unless-stopped

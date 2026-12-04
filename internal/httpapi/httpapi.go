@@ -120,16 +120,11 @@ func (a *API) findNote(raw string) (store.Note, error) {
 	if err != nil || id < 1 {
 		return store.Note{}, errInvalidID
 	}
-	var note store.Note
-	if n, err := a.store.Get(id); err == nil {
-		note = n
-	}
-	return note, err
+	return a.store.Get(id)
 }
 
 func (a *API) listNotes(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	page := 1
 	page, err := positiveParam(q, "page", 1, 0)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -166,11 +161,6 @@ func positiveParam(q url.Values, name string, def, upper int) (int, error) {
 	return v, nil
 }
 
-func methodNotAllowed(w http.ResponseWriter, allowed string) {
-	w.Header().Set("Allow", allowed)
-	writeError(w, http.StatusMethodNotAllowed, "method not allowed")
-}
-
 func writeError(w http.ResponseWriter, status int, msg string) {
 	writeJSON(w, status, errorResponse{Error: msg})
 }
@@ -178,5 +168,5 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
+	_ = json.NewEncoder(w).Encode(v)
 }
