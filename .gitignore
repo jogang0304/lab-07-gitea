@@ -1,0 +1,7 @@
+# Build output
+/bin/
+/notes
+
+# Test and coverage artifacts
+*.out
+*.test
