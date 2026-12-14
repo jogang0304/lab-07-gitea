@@ -1,4 +1,4 @@
-name: lab-03
+name: lab-07
 run-name: ${{ github.actor }}
 on:
   push:
@@ -8,6 +8,7 @@ on:
 
 env:
   DOCKER_TAG_SHA: localhost:3000/dev/notes:${{ github.sha }}
+  IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
 
 jobs:
   lint:
