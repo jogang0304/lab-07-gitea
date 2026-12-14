@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-      branches: [main]
+    branches: [main]
 
 env:
   DOCKER_TAG_SHA: localhost:3000/dev/notes:${{ github.sha }}
@@ -75,10 +75,25 @@ jobs:
         with:
           name: notes
       - run: docker load -i notes.tar
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: publish
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker compose up -d
+      - uses: docker/login-action@v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push to GHCR
+        shell: bash
+        run: |
+          result=$(docker push "$IMAGE")
+          echo "$result"
+          [[ "$result" =~ digest:\ (sha256:[0-9a-f]{64}) ]]
+          echo "REF=${IMAGE%:*}@${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+      - uses: sigstore/cosign-installer@v4.0.0
+        with:
+          cosign-release: v3.0.2
+      - name: Sign image
+        run: cosign sign --yes "$REF"
+      - name: Verify signature
+        run: |
+          cosign verify "$REF" \
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
