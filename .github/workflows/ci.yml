@@ -3,6 +3,8 @@ run-name: ${{ gitea.actor }}
 on:
   push:
     branches: [main]
+  pull_request:
+      branches: [main]
 
 env:
   DOCKER_TAG_SHA: localhost:3000/dev/notes:${{ gitea.sha }}
