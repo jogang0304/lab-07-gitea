@@ -1,5 +1,5 @@
 # Build stage: a static binary with the commit in /version.
-FROM golang:1.27.2 AS build
+FROM golang:1.27.5 AS build
 WORKDIR /src
 COPY go.mod ./
 COPY cmd ./cmd
