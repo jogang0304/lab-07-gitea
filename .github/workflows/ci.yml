@@ -1,5 +1,5 @@
 name: lab-03
-run-name: ${{ gitea.actor }}
+run-name: ${{ github.actor }}
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ on:
       branches: [main]
 
 env:
-  DOCKER_TAG_SHA: localhost:3000/dev/notes:${{ gitea.sha }}
+  DOCKER_TAG_SHA: localhost:3000/dev/notes:${{ github.sha }}
 
 jobs:
   lint:
